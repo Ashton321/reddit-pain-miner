@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <style>
+      body {
+        background-color: #0f0f0f;
+        color: #e8e8e8;
+        font-family: 'Segoe UI', sans-serif;
+      }
+      .hero {
+        padding: 60px 20px 30px;
+        text-align: center;
+      }
+      .hero h1 {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: #ff4500;
+        letter-spacing: -0.5px;
+      }
+      .hero p {
+        color: #aaa;
+        font-size: 1.05rem;
+      }
+      .search-bar .input-group {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(255, 69, 0, 0.2);
+      }
+      .search-bar .input-group-text {
+        background: #1a1a1a;
+        color: #ff4500;
+        border: 1px solid #333;
+        font-weight: bold;
+      }
+      .search-bar input {
+        background: #1a1a1a;
+        color: #e8e8e8;
+        border: 1px solid #333;
+      }
+      .search-bar input::placeholder { color: #555; }
+      .search-bar input:focus {
+        background: #1a1a1a;
+        color: #e8e8e8;
+        border-color: #ff4500;
+        box-shadow: none;
+      }
+      .search-bar button {
+        background-color: #ff4500;
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0 24px;
+      }
+      .search-bar button:hover { background-color: #e03d00; }
+      .results-header {
+        text-align: center;
+        margin: 40px 0 20px;
+        font-size: 1rem;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .results-header span {
+        color: #ff4500;
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+      .pain-card {
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+        border-left: 4px solid #ff4500;
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        transition: border-color 0.2s;
+      }
+      .pain-card:hover { border-left-color: #ff6a33; }
+      .pain-card .card-title {
+        color: #ff6a33;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .pain-card .card-text {
+        color: #aaa;
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .view-link {
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 0.82rem;
+        color: #ff4500;
+        text-decoration: none;
+        border: 1px solid #ff4500;
+        padding: 3px 12px;
+        border-radius: 20px;
+        transition: background 0.2s, color 0.2s;
+      }
+      .view-link:hover {
+        background: #ff4500;
+        color: #fff;
+      }
+      .no-results {
+        text-align: center;
+        color: #555;
+        margin-top: 60px;
+        font-size: 1rem;
+      }
+      /* View toggle buttons */
+      .view-toggle { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+      .view-toggle button {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        color: #888;
+        padding: 6px 18px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .view-toggle button.active, .view-toggle button:hover {
+        border-color: #ff4500;
+        color: #ff4500;
+      }
+      /* Grid view */
+      #cards-container.grid-view {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      #cards-container.list-view {
+        display: flex;
+        flex-direction: column;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      /* Grid card overrides */
+      .grid-view .pain-card {
+        cursor: pointer;
+        user-select: none;
+      }
+      .grid-view .pain-card .collapsible { display: none; }
+      .grid-view .pain-card .card-title { margin-bottom: 0; }
+      .expand-hint {
+        font-size: 0.75rem;
+        color: #555;
+        margin-top: 6px;
+      }
+      .grid-view .expand-hint { display: block; }
+      .list-view .expand-hint { display: none; }
+      /* Modal */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-overlay.open { display: flex; }
+      .modal-box {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-left: 4px solid #ff4500;
+        border-radius: 12px;
+        padding: 28px 32px;
+        max-width: 620px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+      }
+      .modal-box .modal-title {
+        color: #ff6a33;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+        line-height: 1.45;
+      }
+      .modal-box .modal-text {
+        color: #aaa;
+        font-size: 0.9rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+      .modal-close {
+        position: absolute;
+        top: 14px;
+        right: 18px;
+        background: none;
+        border: none;
+        color: #555;
+        font-size: 1.4rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .modal-close:hover { color: #ff4500; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+
+      <!-- Hero -->
+      <div class="hero">
+        <h1>&#x1F525; PainMiner</h1>
+        <p>Surface real user struggles from Reddit — and find your next SaaS idea.</p>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="row justify-content-center mb-4 search-bar">
+        <div class="col-md-6">
+          <form method="POST" action="/">
+            <div class="input-group">
+              <span class="input-group-text">r/</span>
+              <input type="text" name="subreddit" class="form-control" placeholder="e.g. smallbusiness, Entrepreneur" value="{{ subreddit }}" required />
+              <button type="submit">Mine</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Results Header -->
+      {% if subreddit %}
+        <div class="results-header">
+          <span>{{ pain_stories|length }}</span> pain signals found in r/{{ subreddit }}
+        </div>
+      {% endif %}
+
+      <!-- View Toggle -->
+      {% if pain_stories and pain_stories|length > 0 %}
+        <div class="view-toggle">
+          <button id="btn-list" class="active" onclick="setView('list')">&#9776; List</button>
+          <button id="btn-grid" onclick="setView('grid')">&#9781; Grid</button>
+        </div>
+      {% endif %}
+
+      <!-- Pain Cards -->
+      <div id="cards-container" class="list-view">
+        {% if pain_stories and pain_stories|length > 0 %}
+          {% for story in pain_stories %}
+            <div class="pain-card" onclick="openModal(this)"
+              data-title="{{ story.title | e }}"
+              data-text="{{ story.text | e if story.text else 'Pain signal detected in title — no body text.' }}"
+              data-link="{{ story.link }}">
+              <div class="card-title">{{ story.title }}</div>
+              <span class="expand-hint">Click to view</span>
+              <div class="collapsible">
+                <div class="card-text" style="margin-top:8px;">{{ story.text if story.text else 'Pain signal detected in title — no body text.' }}</div>
+                {% if story.link %}
+                  <a href="{{ story.link }}" target="_blank" class="view-link" onclick="event.stopPropagation()">View on Reddit &rarr;</a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="no-results">No pain signals detected. Try a more active subreddit like <strong>r/Entrepreneur</strong> or <strong>r/smallbusiness</strong>.</div>
+        {% endif %}
+      </div>
+
+      <!-- Modal -->
+      <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-box">
+          <button class="modal-close" onclick="closeModal()">&times;</button>
+          <div class="modal-title" id="modal-title"></div>
+          <div class="modal-text" id="modal-text"></div>
+          <a id="modal-link" href="#" target="_blank" class="view-link" style="margin-top:16px;">View on Reddit &rarr;</a>
+        </div>
+      </div>
+
+      <script>
+        function setView(mode) {
+          const container = document.getElementById('cards-container');
+          const btnList = document.getElementById('btn-list');
+          const btnGrid = document.getElementById('btn-grid');
+          if (mode === 'grid') {
+            container.classList.replace('list-view', 'grid-view');
+            btnGrid.classList.add('active');
+            btnList.classList.remove('active');
+          } else {
+            container.classList.replace('grid-view', 'list-view');
+            btnList.classList.add('active');
+            btnGrid.classList.remove('active');
+          }
+        }
+        function openModal(card) {
+          const container = document.getElementById('cards-container');
+          if (!container.classList.contains('grid-view')) return;
+          document.getElementById('modal-title').textContent = card.dataset.title;
+          document.getElementById('modal-text').textContent = card.dataset.text;
+          const link = document.getElementById('modal-link');
+          if (card.dataset.link) {
+            link.href = card.dataset.link;
+            link.style.display = 'inline-block';
+          } else {
+            link.style.display = 'none';
+          }
+          document.getElementById('modal-overlay').classList.add('open');
+        }
+        function closeModal(event) {
+          if (!event || event.target === document.getElementById('modal-overlay') || event.currentTarget.classList.contains('modal-close')) {
+            document.getElementById('modal-overlay').classList.remove('open');
+          }
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+      </script>
+
+    </div>
+  </body>
+</html>
